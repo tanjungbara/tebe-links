@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard Spark Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F3F1EC;--surface:#fff;--fg:#1D2025;--muted:#5E5A53;--line:#E3DFD5;--tint:#FFF1D9;--accent:#FF9F1C;--accent-ink:#8A4F00;--on-accent:#1D2025;--shadow:0 1px 2px rgba(29,32,37,.05),0 6px 18px rgba(29,32,37,.05);--fd:"Archivo","Arial Black",Arial,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1D2025;--surface:#272B32;--fg:#F3F1EC;--muted:#AEA9A0;--line:#3B4049;--tint:#3A3022;--accent-ink:#FF9F1C;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--fb)}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--fd);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 64px max(16px,env(safe-area-inset-left))}
+.muted{color:var(--muted)}.small{font-size:14px}
+.btn{font:800 16px/1 var(--fd);background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:14px 18px;min-height:48px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+input,select{font:500 16px var(--fb);color:var(--fg);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+/* login */
+.login{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
+.login h1{font-size:34px;font-weight:900}
+.err{color:#B3261E;font-size:14px;min-height:20px}
+@media (prefers-color-scheme:dark){.err{color:#F2B8B5}}
+/* header */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:clamp(28px,6vw,40px);font-weight:900}
+.head .acts{display:flex;gap:8px;flex-wrap:wrap}
+.head .acts .btn{padding:12px 14px;min-height:44px;font-size:14px}
+/* kartu */
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{font-size:18px}
+.kpi b{font:900 clamp(28px,5vw,40px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}
+.bar .t{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar .f{height:100%;background:var(--muted);border-radius:4px}
+.bar.hi .f{background:var(--accent)}.bar.hi>span:first-child{font-weight:700}
+.bar>span:nth-child(2){color:var(--muted);font-variant-numeric:tabular-nums}
+.trend{display:flex;align-items:flex-end;gap:3px;height:96px}
+.trend i{flex:1;min-width:0;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.trend i.z{background:var(--line)}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+/* tabel */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters select{flex:1 1 160px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:800 12px var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;background:var(--surface)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--tint)}
+td.num{font-variant-numeric:tabular-nums}
+.detail td{white-space:normal;background:var(--tint)}
+.detail td>.ans{position:sticky;left:12px;width:min(720px,calc(100vw - 96px))}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;font-size:13px}
+@media(max-width:640px){.ans{grid-template-columns:1fr}.ans div{flex-direction:column;gap:0}}
+.ans div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}
+.ans b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pager .btn{padding:10px 14px;min-height:40px;font-size:14px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--accent-ink);font-size:12px;font-weight:700}
+</style></head><body>
+<div class="wrap">
+  <!-- LOGIN -->
+  <form class="login" id="login" autocomplete="off">
+    <p class="small muted" style="letter-spacing:.08em;text-transform:uppercase;font-weight:700">@tanjungbara30</p>
+    <h1>Dashboard Spark Check</h1>
+    <p class="muted">Halaman ini hanya untuk Tebe. Masukkan password dashboard.</p>
+    <input type="password" id="pw" placeholder="Password" required autocomplete="current-password">
+    <button class="btn" id="go" type="submit">Masuk</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <!-- DASHBOARD -->
+  <div id="dash" hidden>
+    <div class="head">
+      <div><p class="small muted" style="margin:0 0 4px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">@tanjungbara30</p><h1>Dashboard Spark Check</h1><p class="small muted" id="upd" style="margin:6px 0 0"></p></div>
+      <div class="acts"><button class="btn ghost" id="refresh" type="button">Muat ulang</button><button class="btn ghost" id="csv" type="button">Unduh CSV</button><button class="btn ghost" id="out" type="button">Keluar</button></div>
+    </div>
+
+    <div class="grid kpis">
+      <div class="card kpi"><b id="kTotal">0</b><span>Total pengisi</span></div>
+      <div class="card kpi"><b id="k7">0</b><span>7 hari terakhir</span></div>
+      <div class="card kpi"><b id="kAvg">-</b><span>Rata-rata sparks (0-100)</span></div>
+      <div class="card kpi"><b id="kTop" style="font-size:clamp(20px,3.6vw,28px)">-</b><span>Tipe terbanyak</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px"><h3>Pengisi per hari (30 hari terakhir)</h3><div class="trend" id="trend"></div><div class="axis"><span id="ax1"></span><span id="ax2"></span></div></div>
+
+    <div class="grid two">
+      <div class="card"><h3>Sebaran tipe</h3><div class="bars" id="bType"></div></div>
+      <div class="card"><h3>Tingkat sparks</h3><div class="bars" id="bLevel"></div></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>Posisi kerja pengisi</h3><div class="bars" id="bPos"></div></div>
+      <div class="card"><h3>Yang paling ingin dibalikin</h3><div class="bars" id="bFok"></div></div>
+    </div>
+    <div class="grid two">
+      <div class="card"><h3>Rata-rata kekuatan tiap pola</h3><p class="small muted" style="margin:0">Persentase seberapa sering pola muncul di jawaban (0-100).</p><div class="bars" id="bDim"></div></div>
+      <div class="card"><h3>Pernyataan yang paling sering "iya"</h3><p class="small muted" style="margin:0">Rata-rata jawaban 0 (hampir nggak pernah) sampai 3 (hampir tiap hari).</p><div class="bars" id="bQ"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Semua isian</h3>
+      <div class="filters">
+        <select id="fTipe"><option value="">Semua tipe</option></select>
+        <select id="fPos"><option value="">Semua posisi</option></select>
+        <select id="fFok"><option value="">Semua fokus</option></select>
+      </div>
+      <div class="tw"><table><thead><tr><th>Waktu</th><th>Posisi</th><th>Fokus</th><th>Tipe</th><th>Sparks</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="pager"><span class="small muted" id="pinfo"></span><span style="display:flex;gap:8px"><button class="btn ghost" id="prev" type="button">Sebelumnya</button><button class="btn ghost" id="next" type="button">Berikutnya</button></span></div>
+      <p class="small muted" style="margin:0">Klik satu baris untuk melihat 20 jawabannya. Data anonim: tidak ada nama atau kontak.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var API = "https://zlymdjfaylebwsfaiszq.supabase.co/functions/v1/spark-dashboard";
+  var QS = ["Hari-hari gue lewat gitu aja, dan gue nggak ngerasain apa-apa, bahkan buat hal yang dulu gue suka.", "Jadwal gue padat, tapi gue nggak ngerasa dapat apa-apa dari semua itu.", "Gue sadar pengin ganti arah, tapi bingung mulai dari mana.", "Grup WA yang dulu ramai sekarang sepi, dan gue bingung mau mulai ngobrol dari mana.", "Gue susah bedain hari ini sama kemarin, karena semuanya terasa sama.", "Tidur cukup, tapi bangun tetap capek.", "Gue mikir, \"Udah telat nggak sih mulai lagi di umur segini?\"", "Gue lebih sering nunggu diajak daripada ngajak duluan.", "Pas ditanya kabar, gue jawab \"aman\" padahal gue sendiri nggak tahu kabar gue gimana.", "Gue bersyukur sama hidup gue, tapi tetap ngerasa ada yang kurang.", "Gue ngebandingin diri sama temen seumuran yang kelihatannya udah jauh lebih maju.", "Gue pengin cerita, tapi nggak ada orang yang bisa dengerin tanpa langsung ngasih nasihat.", "Gue scroll HP berjam-jam tanpa tujuan, lalu nyesel.", "Libur sehari pun nggak bikin gue ngerasa pulih.", "Gue punya satu keinginan lama yang belum berani gue jalanin.", "Tiap kumpul, obrolannya makin dangkal atau makin jarang nyambung.", "Gue nggak punya hal yang gue tunggu-tunggu dalam waktu dekat.", "Hal kecil kayak chat masuk atau deadline gampang bikin gue lelah.", "Gue kepikiran resign atau ganti karier, tapi takut sama risikonya.", "Gue ngerasa sendirian di fase ini, kayak cuma gue yang begini."];            // 20 pernyataan sesuai urutan jawaban
+  var DIMS = ["Mode Hening","Baterai Tekor","Muter-muter","Sendiri-sendiri"];
+  var ANS = ["Hampir nggak pernah","Kadang-kadang","Sering","Hampir tiap hari"];
+  var $ = function(i){return document.getElementById(i);};
+  var token = null, rows = [], page = 0, PER = 25, view = [];
+
+  function store(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+  function load(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+  function clear(k){try{sessionStorage.removeItem(k);}catch(e){}}
+  function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
+
+  function fetchData(pw){
+    return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
+      .then(function(r){ if(r.status===401) throw new Error("Password salah."); if(!r.ok) throw new Error("Gagal memuat data ("+r.status+")."); return r.json(); });
+  }
+  function enter(pw){
+    $("go").disabled=true; $("err").textContent="";
+    return fetchData(pw).then(function(j){
+      token=pw; store("sc_pw",pw); rows=j.rows||[]; $("login").hidden=true; $("dash").hidden=false; render();
+    }).catch(function(e){ clear("sc_pw"); $("err").textContent=e.message; $("login").hidden=false; $("dash").hidden=true; })
+      .then(function(){ $("go").disabled=false; });
+  }
+  $("login").addEventListener("submit",function(e){e.preventDefault(); enter($("pw").value);});
+  $("out").addEventListener("click",function(){clear("sc_pw");token=null;rows=[];$("pw").value="";$("dash").hidden=true;$("login").hidden=false;});
+  $("refresh").addEventListener("click",function(){ if(token){ $("refresh").disabled=true; fetchData(token).then(function(j){rows=j.rows||[];render();}).catch(function(e){alert(e.message);}).then(function(){$("refresh").disabled=false;}); }});
+
+  function bars(el,items,total,hiFirst){
+    el.textContent="";
+    var max=Math.max.apply(null,items.map(function(i){return i.v;}).concat([1]));
+    items.forEach(function(it,idx){
+      var d=document.createElement("div"); d.className="bar"+(hiFirst&&idx===0?" hi":"");
+      var pct = it.pct!=null? it.pct : (total? Math.round(it.v/total*100):0);
+      d.innerHTML="<span>"+esc(it.l)+"</span><span>"+esc(it.txt!=null?it.txt:(it.v+" ("+pct+"%)"))+"</span><div class=\"t\"><div class=\"f\" style=\"width:"+Math.round((it.w!=null?it.w:it.v/max)*100)+"%\"></div></div>";
+      el.appendChild(d);
+    });
+    if(!items.length) el.innerHTML="<p class=\"small muted\">Belum ada data.</p>";
+  }
+  function countBy(arr,key){var m={};arr.forEach(function(r){var k=r[key];m[k]=(m[k]||0)+1;});return Object.keys(m).map(function(k){return {l:k,v:m[k]};}).sort(function(a,b){return b.v-a.v;});}
+  function level(s){return s>=67?"Sparks masih nyala":s>=34?"Sparks mulai redup":"Sparks redup banget";}
+  function fmt(iso){try{return new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return iso;}}
+  function dayKey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+
+  function render(){
+    var n=rows.length, now=Date.now();
+    $("upd").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+" · "+n+" isian dimuat";
+    $("kTotal").textContent=n;
+    $("k7").textContent=rows.filter(function(r){return now-new Date(r.created_at).getTime()<7*864e5;}).length;
+    $("kAvg").textContent=n?Math.round(rows.reduce(function(a,r){return a+r.skor;},0)/n):"-";
+    var types=countBy(rows,"tipe"); $("kTop").textContent=types.length?types[0].l:"-";
+
+    // tren 30 hari
+    var days=[],map={};
+    for(var i=29;i>=0;i--){var d=new Date(now-i*864e5);var k=dayKey(d);days.push(k);map[k]=0;}
+    rows.forEach(function(r){var k=dayKey(new Date(r.created_at));if(k in map)map[k]++;});
+    var mx=Math.max.apply(null,days.map(function(k){return map[k];}).concat([1]));
+    var tr=$("trend");tr.textContent="";
+    days.forEach(function(k){var b=document.createElement("i");var v=map[k];b.className=v?"":"z";b.style.height=(v?Math.max(6,v/mx*100):2)+"%";b.title=k+": "+v;tr.appendChild(b);});
+    $("ax1").textContent="30 hari lalu";$("ax2").textContent="hari ini (maks "+mx+"/hari)";
+
+    bars($("bType"),types,n,true);
+    var lv=countBy(rows.map(function(r){return {x:level(r.skor)};}),"x");
+    bars($("bLevel"),lv,n,false);
+    bars($("bPos"),countBy(rows,"posisi"),n,true);
+    bars($("bFok"),countBy(rows,"fokus"),n,true);
+
+    var dm=DIMS.map(function(l,i){var a=rows.map(function(r){return r.pct[i];});var m=a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):0;return {l:l,v:m,txt:m+"%",w:m/100,pct:m};}).sort(function(a,b){return b.v-a.v;});
+    bars($("bDim"),dm,n,true);
+    var qs=QS.map(function(t,i){var a=rows.map(function(r){return r.answers[i];});var m=a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;return {l:t,v:m,txt:m.toFixed(2),w:m/3};}).sort(function(a,b){return b.v-a.v;});
+    bars($("bQ"),qs,n,true);
+
+    fill($("fTipe"),"Semua tipe",types.map(function(t){return t.l;}));
+    fill($("fPos"),"Semua posisi",countBy(rows,"posisi").map(function(t){return t.l;}));
+    fill($("fFok"),"Semua fokus",countBy(rows,"fokus").map(function(t){return t.l;}));
+    page=0; table();
+  }
+  function fill(sel,first,vals){var cur=sel.value;sel.textContent="";var o=document.createElement("option");o.value="";o.textContent=first;sel.appendChild(o);vals.forEach(function(v){var x=document.createElement("option");x.value=v;x.textContent=v;sel.appendChild(x);});sel.value=vals.indexOf(cur)>-1?cur:"";}
+  function table(){
+    var a=$("fTipe").value,b=$("fPos").value,c=$("fFok").value;
+    view=rows.filter(function(r){return (!a||r.tipe===a)&&(!b||r.posisi===b)&&(!c||r.fokus===c);});
+    var pages=Math.max(1,Math.ceil(view.length/PER)); if(page>=pages)page=pages-1;
+    var tb=$("rows");tb.textContent="";
+    view.slice(page*PER,page*PER+PER).forEach(function(r){
+      var tr=document.createElement("tr");tr.className="row";
+      tr.innerHTML="<td>"+esc(fmt(r.created_at))+"</td><td>"+esc(r.posisi)+"</td><td>"+esc(r.fokus)+"</td><td><span class=\"pill\">"+esc(r.tipe)+"</span></td><td class=\"num\">"+r.skor+"</td>";
+      var det=document.createElement("tr");det.className="detail";det.hidden=true;
+      var h="<td colspan=\"5\"><div class=\"ans\">";
+      QS.forEach(function(q,i){h+="<div><span>"+(i+1)+". "+esc(q)+"</span><b>"+esc(ANS[r.answers[i]])+"</b></div>";});
+      det.innerHTML=h+"</div></td>";
+      tr.addEventListener("click",function(){det.hidden=!det.hidden;});
+      tb.appendChild(tr);tb.appendChild(det);
+    });
+    if(!view.length){tb.innerHTML="<tr><td colspan=\"5\" class=\"muted\">Belum ada isian yang cocok.</td></tr>";}
+    $("pinfo").textContent=view.length+" isian · halaman "+(page+1)+" dari "+pages;
+    $("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+  }
+  ["fTipe","fPos","fFok"].forEach(function(i){$(i).addEventListener("change",function(){page=0;table();});});
+  $("prev").addEventListener("click",function(){if(page>0){page--;table();}});
+  $("next").addEventListener("click",function(){page++;table();});
+
+  $("csv").addEventListener("click",function(){
+    var head=["waktu","posisi","fokus","tipe","sparks"].concat(QS.map(function(_,i){return "q"+(i+1);})).concat(DIMS.map(function(d){return "pola_"+d;}));
+    function q(v){v=String(v==null?"":v);return /[",\n]/.test(v)?"\""+v.replace(/"/g,"\"\"")+"\"":v;}
+    var lines=[head.join(",")];
+    (view.length?view:rows).forEach(function(r){lines.push([r.created_at,r.posisi,r.fokus,r.tipe,r.skor].concat(r.answers).concat(r.pct).map(q).join(","));});
+    var blob=new Blob([lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="spark-check-"+dayKey(new Date())+".csv";document.body.appendChild(a);a.click();document.body.removeChild(a);
+  });
+
+  var saved=load("sc_pw"); if(saved) enter(saved);
+})();
+</script>
+</body></html>

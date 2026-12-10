@@ -199,7 +199,7 @@ main { flex: 1 0 auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) 
         <div><b>4</b>pola sparks</div>
         <div><b>7</b>hari rencana</div>
       </div>
-      <p class="lede">Sekitar 3 menit. Jawab sesuai kondisi lo sebulan terakhir, bukan yang lo harapkan. Jawaban nggak dikirim ke mana pun. Hasil cuma disimpan di browser lo, jadi bisa dibandingin kalau lo cek ulang.</p>
+      <p class="lede">Sekitar 3 menit. Jawab sesuai kondisi lo sebulan terakhir, bukan yang lo harapkan. Jawaban dikirim anonim, tanpa nama atau kontak, buat gue pelajari secara umum. Hasil lo juga disimpan di browser, jadi bisa dibandingin kalau lo cek ulang. Halaman ini memakai Meta Pixel buat ngukur kunjungan.</p>
       <p id="prevHint" class="meta" hidden></p>
     </section>
 
@@ -621,9 +621,10 @@ main { flex: 1 0 auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) 
   function finish() {
     var sums = [0, 0, 0, 0];
     var ans = {};
+    var scored = [];
     QUESTIONS.forEach(function (q, i) {
       if (q.profile) ans[q.profile.key] = q.profile.opts[answers[i]];
-      else sums[q.d] += answers[i] || 0;
+      else { sums[q.d] += answers[i] || 0; scored.push(answers[i] || 0); }
     });
     var total = sums[0] + sums[1] + sums[2] + sums[3];
     var pcts = sums.map(function (s) { return Math.round(s / 15 * 100); });
@@ -693,6 +694,14 @@ main { flex: 1 0 auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) 
     $("copyMsg").textContent = "";
     show("result");
     track("Lead");
+    sendResponse({
+      posisi: ans.posisi ? ans.posisi.label : null,
+      fokus: ans.fokus ? ans.fokus.label : null,
+      answers: scored,
+      skor: index,
+      tipe: type.name,
+      pct: pcts
+    });
   }
 
   function restart() { answers = []; idx = 0; profile = {}; show("intro"); showPrev(); }
@@ -732,6 +741,23 @@ main { flex: 1 0 auto; padding: 20px max(20px, env(safe-area-inset-right, 0px)) 
       navigator.clipboard.writeText(lastText).then(function () { msg.textContent = "Tersalin."; }, fallback);
     } else { fallback(); }
   });
+
+  // Kirim hasil anonim (tanpa nama/kontak) ke database. Gagal = diam, tidak mengganggu pengguna.
+  var SB_URL = "https://zlymdjfaylebwsfaiszq.supabase.co";
+  var SB_KEY = "sb_publishable_pgYSxd_bczYc3QvL8goYzA_Kq0UtVWj";
+  function sendResponse(d) {
+    try {
+      var src = (new URLSearchParams(location.search)).get("src");
+      d.versi = 1;
+      d.src = src ? src.slice(0, 40) : null;
+      fetch(SB_URL + "/rest/v1/spark_responses", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Prefer": "return=minimal" },
+        body: JSON.stringify(d)
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   // Meta Pixel: Lead saat kuis selesai, Contact saat klik tombol WhatsApp. Tanpa isi jawaban.
   function track(name) { try { if (window.fbq) window.fbq("track", name); } catch (e) {} }
