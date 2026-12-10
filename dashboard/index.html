@@ -66,21 +66,11 @@ td.num{font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--accent-ink);font-size:12px;font-weight:700}
 </style></head><body>
 <div class="wrap">
-  <!-- LOGIN -->
-  <form class="login" id="login" autocomplete="off">
-    <p class="small muted" style="letter-spacing:.08em;text-transform:uppercase;font-weight:700">@tanjungbara30</p>
-    <h1>Dashboard Spark Check</h1>
-    <p class="muted">Halaman ini hanya untuk Tebe. Masukkan password dashboard.</p>
-    <input type="password" id="pw" placeholder="Password" required autocomplete="current-password">
-    <button class="btn" id="go" type="submit">Masuk</button>
-    <p class="err" id="err" role="alert"></p>
-  </form>
-
   <!-- DASHBOARD -->
-  <div id="dash" hidden>
+  <div id="dash">
     <div class="head">
       <div><p class="small muted" style="margin:0 0 4px;letter-spacing:.08em;text-transform:uppercase;font-weight:700">@tanjungbara30</p><h1>Dashboard Spark Check</h1><p class="small muted" id="upd" style="margin:6px 0 0"></p></div>
-      <div class="acts"><button class="btn ghost" id="refresh" type="button">Muat ulang</button><button class="btn ghost" id="csv" type="button">Unduh CSV</button><button class="btn ghost" id="out" type="button">Keluar</button></div>
+      <div class="acts"><button class="btn ghost" id="refresh" type="button">Muat ulang</button><button class="btn ghost" id="csv" type="button">Unduh CSV</button></div>
     </div>
 
     <div class="grid kpis">
@@ -126,27 +116,19 @@ td.num{font-variant-numeric:tabular-nums}
   var DIMS = ["Mode Hening","Baterai Tekor","Muter-muter","Sendiri-sendiri"];
   var ANS = ["Hampir nggak pernah","Kadang-kadang","Sering","Hampir tiap hari"];
   var $ = function(i){return document.getElementById(i);};
-  var token = null, rows = [], page = 0, PER = 25, view = [];
+  var rows = [], page = 0, PER = 25, view = [];
 
-  function store(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
-  function load(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
-  function clear(k){try{sessionStorage.removeItem(k);}catch(e){}}
   function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
 
-  function fetchData(pw){
-    return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})
-      .then(function(r){ if(r.status===401) throw new Error("Password salah."); if(!r.ok) throw new Error("Gagal memuat data ("+r.status+")."); return r.json(); });
+  function fetchData(){
+    return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+      .then(function(r){ if(!r.ok) throw new Error("Gagal memuat data ("+r.status+")."); return r.json(); });
   }
-  function enter(pw){
-    $("go").disabled=true; $("err").textContent="";
-    return fetchData(pw).then(function(j){
-      token=pw; store("sc_pw",pw); rows=j.rows||[]; $("login").hidden=true; $("dash").hidden=false; render();
-    }).catch(function(e){ clear("sc_pw"); $("err").textContent=e.message; $("login").hidden=false; $("dash").hidden=true; })
-      .then(function(){ $("go").disabled=false; });
+  function load(){
+    return fetchData().then(function(j){ rows=j.rows||[]; render(); })
+      .catch(function(e){ $("upd").textContent=e.message; });
   }
-  $("login").addEventListener("submit",function(e){e.preventDefault(); enter($("pw").value);});
-  $("out").addEventListener("click",function(){clear("sc_pw");token=null;rows=[];$("pw").value="";$("dash").hidden=true;$("login").hidden=false;});
-  $("refresh").addEventListener("click",function(){ if(token){ $("refresh").disabled=true; fetchData(token).then(function(j){rows=j.rows||[];render();}).catch(function(e){alert(e.message);}).then(function(){$("refresh").disabled=false;}); }});
+  $("refresh").addEventListener("click",function(){ $("refresh").disabled=true; load().then(function(){ $("refresh").disabled=false; }); });
 
   function bars(el,items,total,hiFirst){
     el.textContent="";
@@ -230,7 +212,7 @@ td.num{font-variant-numeric:tabular-nums}
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="spark-check-"+dayKey(new Date())+".csv";document.body.appendChild(a);a.click();document.body.removeChild(a);
   });
 
-  var saved=load("sc_pw"); if(saved) enter(saved);
+  load();
 })();
 </script>
 </body></html>
